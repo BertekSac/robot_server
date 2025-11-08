@@ -18,11 +18,12 @@
             }
         },
         "debug": {
-            "filter": "filterAll",
+            "filter": "filterSelected",
             "filteredNodes": [
                 "7a283d667ddf04a4",
                 "dbg-raw",
-                "7dac2b45ce355171"
+                "dbg-status",
+                "aa02da5942f202b8"
             ]
         },
         "menu-menu-item-sidebar": true
