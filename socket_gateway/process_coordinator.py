@@ -66,14 +66,14 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
     compenza_desfase_y = 0
 
     # esquina de barra solo para este caso
-    tope_x0 = 1640.668
-    tope_y0 = -1864.266 - 50
-    tope_z0 = 352.951 - 2
+    tope_x0 = 1645.668 + 3  #Gripper al centro de la barra en X
+    tope_y0 = -770.266  #Gripper a la atura del tope en Y
+    tope_z0 = 460.000   #Gripper sobre la barra previo al Pick
 
     # calibracion pick
-    x_0 = tope_x0 + ancho_gripper/2
-    y_0 = tope_y0 - largo_gripper/2
-    z_0 = tope_z0 + 100 # prueba y error
+    x_0 = tope_x0 + ancho_gripper/2  #Borde del gripper en X
+    y_0 = tope_y0 - largo_gripper/2  #Borde del gripper en Y
+    z_0 = tope_z0                    # prueba y error
     u_0 = -178.133
     v_0 = -1.084
     w_0 = -151.072
@@ -85,18 +85,18 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
     ## Z : Z_0 + espesor
     ## U, V, W : U_0, V_0, W_0
 
-    if float(parametros["ancho_barra"]) > 78:
-        pick_x = x_0 - float(parametros["ancho_barra"]) / 2
-    else:
-        pick_x = x_0 - float(parametros["ancho_barra"])
-        bit_delgados = True
+    #if float(parametros["ancho_barra"]) > 78 and parametros["long_barra"] > 3000:
+    #    pick_x = x_0 - float(parametros["ancho_barra"]) / 2
+    #else:
+    pick_x = x_0 - float(parametros["ancho_barra"])/2   #Desplaza hacia adelante el gripper ancho_barra/2 
+    bit_delgados = True
 
-    if pick_x > tope_x0 and float(parametros["ancho_barra"]) > 78:
-        pick_x = tope_x0
-        compenza_desfase = ancho_gripper - float(parametros["ancho_barra"])
+    #if pick_x > tope_x0 and float(parametros["ancho_barra"]) > 78 and parametros["long_barra"] > 3100:
+    #    pick_x = tope_x0
+    #    compenza_desfase = ancho_gripper - float(parametros["ancho_barra"])
     ##    bit_compensacion = True
 
-    pick_y = y_0 + float(parametros["long_barra"]) / 2
+    pick_y = y_0 + float(parametros["long_barra"]) / 2   #Desplaza el gripper a la izquierda long_barra/2
     if bit_compensacion: # or bit_delgados
         compenza_desfase_y = -1240 - pick_y
         pick_y = -1240
@@ -106,12 +106,16 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
     pick_v = v_0
     pick_w = w_0
 
+    # Bordes de Carros
+    bordeCarro1_X = 1976.422
+    bordeCarro2_X = 2651.369
+
     # esquina de caja
-    tope_x1_1 = 1976.422 + 4.5 + 4 + 10.1 - 17 + 2
+    tope_x1_1 = bordeCarro1_X + 3.6 + 127 + 50
     # 2817.6
-    tope_x1_2 = 2651.369 + 139.1 + 7 - 62.56 - 7 + 16 + 9 -21 - 18 + 25
+    tope_x1_2 = bordeCarro2_X + 119  #139.1 + 7 - 62.56 - 7 + 16 + 9 -21 - 18 + 25 + 127 - 30
     # tope_y1 = y_0 
-    tope_y1 = -372.671 - 80 + largo_gripper/2  #>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> Nuevo calculo
+    tope_y1 = 690.0 + largo_gripper/2  #372.671 + 1000 + 100 + 80 - 210 + largo_gripper/2  #Bord de caja/tabla en Y para paletizado
     tope_z1_1 = 127   ## nivel de la mesa
     tope_z1_2 = 127
     ## X_1_1 : (Ubicacion de Tope de guia en mesa 1 con gripper - Largo de gripper/2)
@@ -151,11 +155,11 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
 
     elif parametros["no_carro"] == 2:
         # relativos 
-        dz_pick = 660
-        dz_p = 550 + 150 - 150
-        dz_n = -dz_p + 150
+        dz_pick = 200
+        dz_p = 250 - 150
+        dz_n = -dz_p
         x_1 = x_1_2 
-        z_1 = tope_z1_2 + float(parametros.get("altura_caja")) + 550 # prueba y error
+        z_1 = tope_z1_2 + float(parametros.get("altura_caja")) + 250 # prueba y error
         
         # w_compe = parametros.get("w2", 0)
         # if abs(w_1 - w_compe) > 0.1 and w_compe != 0:
@@ -186,18 +190,18 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
 
 
     ancho = 0
-    if bit_delgados:
-        bit_compensacion = 2
-        ancho = float(parametros["ancho_barra"]) * 2
-        compenza_desfase = float(parametros["ancho_barra"])
-        ct_x = (int(parametros["cantidad_x"]) + 1)//2
-    else:
-        ancho = float(parametros["ancho_barra"])
-        ct_x = int(parametros["cantidad_x"])
+    ##if bit_delgados:
+    ##    bit_compensacion = 2
+    ##    ancho = float(parametros["ancho_barra"]) * 2
+    ##    compenza_desfase = float(parametros["ancho_barra"])
+    ##    ct_x = (int(parametros["cantidad_x"]) + 1)//2
+    ##else:
+    ancho = float(parametros["ancho_barra"])
+    ct_x = int(parametros["cantidad_x"])
 
-    if ct_x == 3 and int(parametros["no_carro"]) == 2:
-        pick_y = pick_y + 300
-        put_y = put_y + 300
+    #if ct_x == 3 and int(parametros["no_carro"]) == 2:
+    #    pick_y = pick_y + 300
+    #    put_y = put_y + 300
     
     # generacion de trama data(dict)
     data = {
