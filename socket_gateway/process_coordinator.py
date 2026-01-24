@@ -111,7 +111,7 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
     bordeCarro2_X = 2651.369
 
     # esquina de caja
-    tope_x1_1 = bordeCarro1_X + 3.6 + 127 + 50
+    tope_x1_1 = bordeCarro1_X + 3.6 + 50
     # 2817.6
     tope_x1_2 = bordeCarro2_X + 119  #139.1 + 7 - 62.56 - 7 + 16 + 9 -21 - 18 + 25 + 127 - 30
     # tope_y1 = y_0 
