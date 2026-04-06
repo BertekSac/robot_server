@@ -66,7 +66,7 @@ def handle_process(redis_client, keys, process_trama, compe_1={}, compe_2={}):
     compenza_desfase_y = 0
 
     # esquina de barra solo para este caso
-    tope_x0 = 1645.668 + 3  #Gripper al centro de la barra en X
+    tope_x0 = 1643.668  #Gripper al centro de la barra en X
     tope_y0 = -770.266  #Gripper a la atura del tope en Y
     tope_z0 = 460.000   #Gripper sobre la barra previo al Pick
 
